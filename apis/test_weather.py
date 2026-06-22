@@ -1,5 +1,6 @@
-from weather_api import get_weather
+from apis.weather_api import get_weather
 
-df = get_weather("Muzaffarpur")
+df, error = get_weather("Muzaffarpur")
 
 print(df)
+print("error:", error)

@@ -1,21 +1,19 @@
-import os
+from google import genai
 
-import google.generativeai as genai
-from dotenv import load_dotenv
+from utils.env_config import get_env, load_project_env
 
-load_dotenv()
+load_project_env()
 
-_api_key = os.getenv("GEMINI_API_KEY")
-_model = None
+_api_key = get_env("GEMINI_API_KEY")
+_client: genai.Client | None = None
 
 if _api_key:
-    genai.configure(api_key=_api_key)
-    _model = genai.GenerativeModel("gemini-2.5-flash")
+    _client = genai.Client(api_key=_api_key)
 
 
 def emergency_chat(query: str) -> str | None:
     """Get emergency disaster guidance from Gemini."""
-    if not _model:
+    if not _client:
         return None
 
     if not query or not query.strip():
@@ -34,7 +32,11 @@ Provide:
 Keep the response practical and concise."""
 
     try:
-        response = _model.generate_content(prompt)
+        response = _client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt,
+        )
         return response.text
-    except Exception:
+    except Exception as exc:
+        print(f"[gemini] emergency_chat error: {exc}")
         return None

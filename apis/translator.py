@@ -1,21 +1,19 @@
-import os
+from google import genai
 
-import google.generativeai as genai
-from dotenv import load_dotenv
+from utils.env_config import get_env, load_project_env
 
-load_dotenv()
+load_project_env()
 
-_api_key = os.getenv("GEMINI_API_KEY")
-_model = None
+_api_key = get_env("GEMINI_API_KEY")
+_client: genai.Client | None = None
 
 if _api_key:
-    genai.configure(api_key=_api_key)
-    _model = genai.GenerativeModel("gemini-2.5-flash")
+    _client = genai.Client(api_key=_api_key)
 
 
 def translate_to_hindi(text: str) -> str:
     """Translate text to Hindi using Gemini."""
-    if not _model or not text:
+    if not _client or not text:
         return text
 
     prompt = (
@@ -25,7 +23,11 @@ def translate_to_hindi(text: str) -> str:
     )
 
     try:
-        response = _model.generate_content(prompt)
+        response = _client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt,
+        )
         return response.text or text
-    except Exception:
+    except Exception as exc:
+        print(f"[gemini] translate error: {exc}")
         return text

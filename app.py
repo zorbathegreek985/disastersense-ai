@@ -1,4 +1,10 @@
 import streamlit as st
+
+from utils.env_config import debug_env_status, load_project_env
+
+load_project_env()
+debug_env_status()
+
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -80,12 +86,18 @@ if not st.session_state.analyze_clicked:
     st.info("👈 Enter a city and click **Analyze** to begin.")
 else:
     with st.spinner(f"Fetching weather data for {city}..."):
-        weather_df = get_weather(city)
+        
+        result = get_weather(city)
+
+    weather_df, weather_error = result
 
     if weather_df is None or weather_df.empty:
         st.error(
-            "Weather API failed. Check your city name and "
-            "ensure OPENWEATHER_API_KEY is set in .env"
+            weather_error
+            or (
+                "Weather API failed. Check your city name and "
+                "ensure OPENWEATHER_API_KEY is set in .env"
+            )
         )
         st.stop()
 
